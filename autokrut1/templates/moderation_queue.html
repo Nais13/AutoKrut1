@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-shield-check text-primary"></i> Модерация объявлений
+        </h2>
+        <p class="text-muted mb-0">Проверьте объявления перед публикацией</p>
+    </div>
+
+    <span class="badge bg-light text-dark fs-6">
+        На проверке: {{ listings|length }}
+    </span>
+</div>
+
+<div class="row g-4">
+    {% for listing in listings %}
+    <div class="col-md-6 col-lg-4">
+        <div class="listing-card h-100 d-flex flex-column">
+            <a href="{% url 'listing_detail' listing.pk %}" class="text-decoration-none">
+                {% with main_photo=listing.car.photos.all|first %}
+                    {% if main_photo and main_photo.url %}
+                        <img src="{{ main_photo.url.url }}"
+                             class="listing-img"
+                             alt="{{ listing.car.model }}">
+                    {% else %}
+                        <div class="listing-img-placeholder">
+                            <i class="bi bi-car-front"></i>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <div class="p-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <h5 class="fw-bold text-dark mb-2">
+                            {{ listing.car.model.brand.name|default:"" }}
+                            {{ listing.car.model.name|default:"Автомобиль" }}
+                        </h5>
+                        <span class="badge bg-warning-subtle text-warning-emphasis">
+                            На модерации
+                        </span>
+                    </div>
+
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-calendar"></i>
+                        {{ listing.car.year|default:"—" }}
+                        &nbsp;·&nbsp;
+                        <i class="bi bi-speedometer2"></i>
+                        {{ listing.car.mileage|default:"—" }} км
+                    </div>
+
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-person"></i>
+                        Продавец:
+                        {{ listing.seller.user.full_name|default:"Не указан" }}
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="price-tag">{{ listing.price|floatformat:0 }} ₽</span>
+                        <span class="badge bg-light text-dark">
+                            {{ listing.car.gearbox.name|default:"—" }}
+                        </span>
+                    </div>
+
+                    {% if listing.car.description %}
+                    <p class="text-muted small mt-3 mb-0">
+                        {{ listing.car.description|truncatechars:120 }}
+                    </p>
+                    {% endif %}
+                </div>
+            </a>
+
+            <div class="d-flex gap-2 p-3 pt-0 mt-auto">
+                <form method="post"
+                      action="{% url 'moderate_listing' listing.id 'approve' %}"
+                      class="flex-grow-1">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-sm w-100">
+                        <i class="bi bi-check-circle"></i> Опубликовать
+                    </button>
+                </form>
+
+                <form method="post"
+                      action="{% url 'moderate_listing' listing.id 'reject' %}"
+                      class="flex-grow-1"
+                      onsubmit="return confirm('Отклонить это объявление?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                        <i class="bi bi-x-circle"></i> Отклонить
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="empty-state">
+            <i class="bi bi-check2-circle"></i>
+            <h4 class="mt-3">Новых объявлений нет</h4>
+            <p>Все объявления уже проверены.</p>
+            <a href="{% url 'index' %}" class="btn btn-primary-custom btn-sm">
+                Вернуться к объявлениям
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

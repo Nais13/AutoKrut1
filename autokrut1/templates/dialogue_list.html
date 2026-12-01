@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">
+    <i class="bi bi-chat-dots text-primary"></i> Мои диалоги
+</h2>
+
+<div class="list-group">
+    {% for dialogue in dialogues %}
+        {% if dialogue.user_id == user.id %}
+            {% with other_person=dialogue.seller.user %}
+                <a href="{% url 'dialogue_detail' dialogue.pk %}"
+                   class="list-group-item list-group-item-action p-3">
+                    <div class="fw-bold">
+                        {{ other_person.full_name|default:"Продавец" }}
+                    </div>
+                    <div class="text-muted small">
+                        {{ dialogue.listing.car.model.brand.name }}
+                        {{ dialogue.listing.car.model.name }}
+                    </div>
+                </a>
+            {% endwith %}
+        {% else %}
+            <a href="{% url 'dialogue_detail' dialogue.pk %}"
+               class="list-group-item list-group-item-action p-3">
+                <div class="fw-bold">
+                    {{ dialogue.user.full_name|default:"Пользователь" }}
+                </div>
+                <div class="text-muted small">
+                    {{ dialogue.listing.car.model.brand.name }}
+                    {{ dialogue.listing.car.model.name }}
+                </div>
+            </a>
+        {% endif %}
+    {% empty %}
+        <div class="empty-state">
+            <i class="bi bi-chat-square-text"></i>
+            <h4 class="mt-3">Диалогов пока нет</h4>
+            <p>Откройте объявление и нажмите «Написать продавцу».</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

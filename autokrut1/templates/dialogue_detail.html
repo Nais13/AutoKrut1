@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="fw-bold mb-1">Диалог</h2>
+        <p class="text-muted mb-0">
+            {{ dialogue.listing.car.model.brand.name }}
+            {{ dialogue.listing.car.model.name }}
+        </p>
+    </div>
+
+    <a href="{% url 'dialogue_list' %}" class="btn btn-outline-secondary">
+        Все диалоги
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-3 mb-3">
+    {% for item in chat_messages %}
+        <div class="mb-3 {% if item.from_buyer %}text-start{% else %}text-end{% endif %}">
+            <div class="small text-muted mb-1">{{ item.sender_name }}</div>
+            <div class="d-inline-block rounded-3 px-3 py-2
+                {% if item.from_buyer %}bg-light{% else %}bg-primary text-white{% endif %}">
+                {{ item.message.text|linebreaksbr }}
+            </div>
+            <div class="small text-muted mt-1">
+                {{ item.message.sent_date|date:"d.m.Y" }}
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted mb-0">Сообщений пока нет. Напишите первым.</p>
+    {% endfor %}
+</div>
+
+<form method="post" class="card border-0 shadow-sm rounded-4 p-3">
+    {% csrf_token %}
+    <label for="message-text" class="form-label">Сообщение</label>
+    <textarea
+        id="message-text"
+        name="text"
+        class="form-control mb-3"
+        rows="3"
+        maxlength="255"
+        required
+        placeholder="Введите сообщение..."
+    ></textarea>
+    <button type="submit" class="btn btn-primary align-self-start">
+        <i class="bi bi-send"></i> Отправить
+    </button>
+</form>
+{% endblock %}

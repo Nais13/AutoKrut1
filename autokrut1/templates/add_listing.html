@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+            <h2 class="fw-bold mb-1"><i class="bi bi-plus-circle text-primary"></i> Добавить объявление</h2>
+            <p class="text-muted mb-4">Заполните информацию об автомобиле</p>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>{{ form.brand.label }}</label>
+                        {{ form.brand }}
+                        {% if form.brand.errors %}<div class="text-danger small">{{ form.brand.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label>{{ form.model.label }}</label>
+                        {{ form.model }}
+                        {% if form.model.errors %}<div class="text-danger small">{{ form.model.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>{{ form.year.label }}</label>
+                        {{ form.year }}
+                        {% if form.year.errors %}<div class="text-danger small">{{ form.year.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label>{{ form.mileage.label }}</label>
+                        {{ form.mileage }}
+                        {% if form.mileage.errors %}<div class="text-danger small">{{ form.mileage.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>{{ form.color.label }}</label>
+                        {{ form.color }}
+                    </div>
+                    <div class="col-md-4">
+                        <label>{{ form.fuel_type.label }}</label>
+                        {{ form.fuel_type }}
+                    </div>
+                    <div class="col-md-4">
+                        <label>{{ form.gearbox.label }}</label>
+                        {{ form.gearbox }}
+                    </div>
+
+                    <div class="col-12">
+                        <label>{{ form.description.label }}</label>
+                        {{ form.description }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>{{ form.price.label }}</label>
+                        {{ form.price }}
+                        {% if form.price.errors %}<div class="text-danger small">{{ form.price.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label>{{ form.photos.label }}</label>
+                        {{ form.photos }}
+                        <small class="text-muted d-block mt-1">Можно выбрать несколько файлов</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary-custom w-100 mt-4 py-2">
+                    <i class="bi bi-check-circle"></i> Опубликовать объявление
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const brandSel = document.getElementById('id_brand');
+    const modelSel = document.getElementById('id_model');
+    brandSel.addEventListener('change', () => {
+        fetch(`{% url 'load_models' %}?brand_id=${brandSel.value}`)
+            .then(r => r.json())
+            .then(data => {
+                modelSel.innerHTML = '<option value="">Выберите модель</option>';
+                data.models.forEach(m => {
+                    modelSel.innerHTML += `<option value="${m.id}">${m.name}</option>`;
+                });
+            });
+    });
+</script>
+{% endblock %}

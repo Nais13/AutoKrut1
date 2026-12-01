@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<a href="{% url 'index' %}" class="btn btn-outline-secondary btn-sm mb-3">
+    <i class="bi bi-arrow-left"></i> Назад к списку
+</a>
+
+<div class="row g-4">
+    <!-- Фото -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            {% with main=photos|first %}
+                {% if main and main.url %}
+                <img src="{{ main.url.url }}" class="w-100" style="max-height: 500px; object-fit: cover;" alt="">
+                {% else %}
+                <div class="listing-img-placeholder" style="height: 400px; font-size: 6rem;">
+                    <i class="bi bi-car-front"></i>
+                </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% if photos|length > 1 %}
+        <div class="row g-2 mt-2">
+            {% for p in photos %}
+            {% if p.url %}
+            <div class="col-3">
+                <img src="{{ p.url.url }}" class="img-fluid rounded-3" style="height: 80px; object-fit: cover; width: 100%;" alt="">
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Информация -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h3 class="fw-bold mb-1">
+                {{ listing.car.model.brand.name|default:"" }} {{ listing.car.model.name|default:"" }}
+            </h3>
+            <p class="text-muted small">
+                <i class="bi bi-geo-alt"></i> Объявление #{{ listing.id }}
+            </p>
+
+            <h2 class="price-tag my-3">{{ listing.price|floatformat:0 }} ₽</h2>
+            {% if can_start_dialogue %}
+            <form method="post" action="{% url 'start_dialogue' listing.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-chat-dots"></i> Написать продавцу
+                </button>
+            </form>
+            {% elif not user and not employee_account %}
+            <a href="{% url 'login' %}" class="btn btn-primary">
+                Войдите, чтобы написать продавцу
+            </a>
+            {% endif %}
+            <a href="{% url 'toggle_favorite' listing.pk %}" class="btn btn-outline-danger w-100 mb-2">
+                <i class="bi {% if is_favorite %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                {% if is_favorite %}В избранном{% else %}В избранное{% endif %}
+            </a>
+            <a href="tel:+78005553535" class="btn btn-primary-custom w-100">
+                <i class="bi bi-telephone"></i> Позвонить продавцу
+            </a>
+
+            <hr>
+
+            <h6 class="fw-bold">Характеристики</h6>
+            <ul class="list-unstyled small mb-0">
+                <li class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Год выпуска</span>
+                    <span class="fw-semibold">{{ listing.car.year|default:"—" }}</span>
+                </li>
+                <li class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Пробег</span>
+                    <span class="fw-semibold">{{ listing.car.mileage|default:"—" }} км</span>
+                </li>
+                <li class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Цвет</span>
+                    <span class="fw-semibold">{{ listing.car.color.name|default:"—" }}</span>
+                </li>
+                <li class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Топливо</span>
+                    <span class="fw-semibold">{{ listing.car.fuel_type.name|default:"—" }}</span>
+                </li>
+                <li class="d-flex justify-content-between py-1">
+                    <span class="text-muted">КПП</span>
+                    <span class="fw-semibold">{{ listing.car.gearbox.name|default:"—" }}</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% if listing.car.description %}
+<div class="card border-0 shadow-sm rounded-4 p-4 mt-4">
+    <h5 class="fw-bold">Описание</h5>
+    <p class="mb-0">{{ listing.car.description }}</p>
+</div>
+{% endif %}
+{% endblock %}
